@@ -17,8 +17,13 @@ public class XRangeCommand(StreamsManager streamsManager, StreamIdParser streamI
         try
         {
             var key = args[0];
-            var start = streamIdParser.Parse(args[1]);
-            var end = streamIdParser.Parse(args[2]);
+            var start = (args[1] == "-")
+                ? new StreamId(0, 0)
+                : streamIdParser.Parse(args[1]);
+               
+            var end = (args[1] == "-")
+                ? new StreamId(long.MaxValue, long.MaxValue)
+                : streamIdParser.Parse(args[2]);
 
             if (!streamsManager.IsStream(key))
             {
