@@ -21,7 +21,7 @@ public class XRangeCommand(StreamsManager streamsManager, StreamIdParser streamI
                 ? new StreamId(0, 0)
                 : streamIdParser.Parse(args[1]);
                
-            var end = (args[1] == "-")
+            var end = (args[2] == "-")
                 ? new StreamId(long.MaxValue, long.MaxValue)
                 : streamIdParser.Parse(args[2]);
 
