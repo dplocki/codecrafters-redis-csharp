@@ -19,6 +19,7 @@ public class ClientHandler
             ["SET"] = new SetCommand(memory),
             ["TYPE"] = new TypeCommand(memory, streamsManager),
             ["XADD"] = new XAddCommand(streamsManager, streamParser),
+            ["XRANGE"] = new XRangeCommand(streamsManager),
         };
     }
 

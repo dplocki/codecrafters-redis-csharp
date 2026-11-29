@@ -1,7 +1,7 @@
 using codecrafters_redis.src.commands;
 using codecrafters_redis.src.memory;
 
-public class XAddCommand(StreamsManager streamsManager) : ICommand
+public class XAddCommand(StreamsManager streamsManager, StreamIdParser streamIdParser) : ICommand
 {
     public RespValue Execute(params string[] args)
     {
@@ -11,7 +11,7 @@ public class XAddCommand(StreamsManager streamsManager) : ICommand
         }
 
         var streamKey = args[0];
-        var streamId = ParseId(args[1]);
+        var streamId = streamIdParser.Parse(args[1]);
 
         var fieldValues = args.Skip(2).ToArray();
         if (fieldValues.Length % 2 != 0)
@@ -34,17 +34,5 @@ public class XAddCommand(StreamsManager streamsManager) : ICommand
         {
             return new RespError($"ERR {ex.Message}");
         }
-    }
-
-    private StreamId ParseId(string rawId) {
-        if (rawId == "*") {
-            return new StreamId(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), null);
-        }
-
-        var idTokens = rawId.Split('-');
-        var millisecondsTime = long.Parse(idTokens[0]);
-        var sequenceNumber = idTokens[1] == "*" ? null : (long?)long.Parse(idTokens[1]);
-
-        return new StreamId(millisecondsTime, sequenceNumber);
     }
 }

@@ -1,7 +1,7 @@
 namespace codecrafters_redis.src.memory;
-internal class Stream
+public class Stream
 {
-    private readonly IDictionary<long, IDictionary<long, IDictionary<string, string>>> entries = new Dictionary<long, IDictionary<long, IDictionary<string, string>>>();
+    private readonly IDictionary<(long timePart, long sequencePart), IDictionary<string, string>> entries = new OrderedDictionary<(long, long), IDictionary<string, string>>();
 
     private long lastMillisecondsTime = 0;
     private long lastSequenceNumber = 0;
@@ -31,14 +31,40 @@ internal class Stream
         lastMillisecondsTime = newMillisecondsTime;
         lastSequenceNumber = newSequenceNumber;
 
-        if (!entries.TryGetValue(newMillisecondsTime, out var sequences))
-        {
-            sequences = new Dictionary<long, IDictionary<string, string>>();
-            entries[newMillisecondsTime] = sequences;
-        }
-
-        sequences[newSequenceNumber] = fields;
+        entries[(newMillisecondsTime, newSequenceNumber)] = fields;
 
         return new StreamId(newMillisecondsTime, newSequenceNumber);
+    }
+
+    public IEnumerable<(StreamId, IDictionary<string, string>)> RangeTime(StreamId start, StreamId end)
+    {
+        foreach (var ((timestamp, sequenceNumber), field) in entries)
+        {
+            if (timestamp < start.MillisecondsTime)
+            {
+                continue;
+            }
+
+            if (start.SequenceNumber.HasValue &&
+                timestamp == start.MillisecondsTime &&
+                sequenceNumber < start.SequenceNumber.Value)
+            {
+                continue;
+            }
+
+            if (timestamp > end.MillisecondsTime)
+            {
+                break;
+            }
+
+            if (end.SequenceNumber.HasValue &&
+                timestamp == end.MillisecondsTime &&
+                sequenceNumber > end.SequenceNumber.Value)
+            {
+                break;
+            }
+
+            yield return (new StreamId(timestamp, sequenceNumber), field);
+        }
     }
 }
