@@ -9,7 +9,7 @@ public class ClientHandler
     private readonly StreamsManager streamsManager = new();
     private readonly IReadOnlyDictionary<string, ICommand> commands;
 
-    public ClientHandler()
+    public ClientHandler(StreamIdParser streamParser)
     {
         commands = new Dictionary<string, ICommand>(StringComparer.OrdinalIgnoreCase)
         {
@@ -18,7 +18,7 @@ public class ClientHandler
             ["GET"] = new GetCommand(memory),
             ["SET"] = new SetCommand(memory),
             ["TYPE"] = new TypeCommand(memory, streamsManager),
-            ["XADD"] = new XAddCommand(streamsManager),
+            ["XADD"] = new XAddCommand(streamsManager, streamParser),
         };
     }
 
