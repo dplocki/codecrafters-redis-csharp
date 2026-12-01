@@ -14,6 +14,11 @@ public class StreamsManager
         return streams[key];
     }
 
+    public IEnumerable<KeyValuePair<string, Stream>> GetItems()
+    {
+        return streams.AsEnumerable();
+    }
+
     public StreamId Add(string key, StreamId streamId, IDictionary<string, string> fields)
     {
         if (!streams.ContainsKey(key))

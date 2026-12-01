@@ -31,25 +31,8 @@ public class XRangeCommand(StreamsManager streamsManager, StreamIdParser streamI
             }
 
             var stream = streamsManager.Get(key);
-            var entries = stream
-                .RangeTime(start, end)
-                .Select(rangeLine =>
-                {
-                    var (streamId, fields) = rangeLine;
 
-                    return (RespValue)new RespArray([
-                        new RespBulkString(Encoding.UTF8.GetBytes(streamId.ToString())),
-                        new RespArray([.. fields
-                            .SelectMany(kv => new RespValue[]
-                            {
-                                new RespBulkString(Encoding.UTF8.GetBytes(kv.Key)),
-                                new RespBulkString(Encoding.UTF8.GetBytes(kv.Value))
-                            })])
-                    ]);
-                })
-                .ToList();
-
-            return new RespArray(entries);
+            return Utils.GetEntriesFromStreams(stream, start, end);
         }
         catch
         {
