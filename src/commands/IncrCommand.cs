@@ -11,15 +11,16 @@ public class IncrCommand(Memory memory) : ICommand
             return new RespError("ERR wrong number of arguments for 'INCR' command");
         }
 
-        string key = args[0]!;
+        var key = args[0]!;
+        var newValue = (int.Parse(memory.GetValue(key)!) + 1).ToString();
 
         memory.Set(
             key,
-            (int.Parse(memory.GetValue(key)!) + 1).ToString(),
+            newValue,
             StoredValueTypes.String,
             TimeSpan.FromMilliseconds(100)
         );
 
-        return new RespSimpleString("OK");
+        return new RespSimpleString(newValue);
     }
 }
