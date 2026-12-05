@@ -12,15 +12,15 @@ public class IncrCommand(Memory memory) : ICommand
         }
 
         var key = args[0]!;
-        var newValue = (int.Parse(memory.GetValue(key)!) + 1).ToString();
+        var newValue = int.Parse(memory.GetValue(key)!) + 1;
 
         memory.Set(
             key,
-            newValue,
+            newValue.ToString(),
             StoredValueTypes.String,
             TimeSpan.FromMilliseconds(100)
         );
 
-        return new RespSimpleString(newValue);
+        return new RespInteger(newValue);
     }
 }
