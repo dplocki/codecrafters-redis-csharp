@@ -23,6 +23,7 @@ public class ClientHandler
             ["XREAD"] = new XReadCommand(
                 new XReadStreamCommand(streamsManager, streamIdParser),
                 new XReadBlockCommand(streamsManager, streamIdParser)),
+            ["INCR"] = new IncrCommand(memory),
         };
     }
 
