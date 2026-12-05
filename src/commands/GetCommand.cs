@@ -11,7 +11,7 @@ public sealed class GetCommand(Memory memory) : ICommand
             return new RespError("ERR wrong number of arguments for 'get' command");
         }
 
-        var value = memory.GetValue(args[0]);
+        var value = memory.Get(args[0]);
         return value is null
             ? new RespBulkString(null)
             : new RespBulkString(System.Text.Encoding.UTF8.GetBytes(value));

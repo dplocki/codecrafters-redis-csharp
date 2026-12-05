@@ -12,10 +12,13 @@ public class IncrCommand(Memory memory) : ICommand
         }
 
         var key = args[0]!;
-        var newValue = int.Parse(memory.GetValue(key)!) + 1;
+        var memoryPice = memory.Get(key);
+        var newValue = memoryPice != null
+            ? int.Parse(memoryPice) + 1
+            : 1;
 
         memory.Set(
-            key,
+            key, 
             newValue.ToString(),
             StoredValueTypes.String,
             TimeSpan.FromMilliseconds(100)

@@ -9,7 +9,7 @@ public class Memory
         _store[key] = new MemoryPice(key, value, type, DateTime.UtcNow, expiry);
     }
 
-    public string? GetValue(string key)
+    public string? Get(string key)
     {
         var memoryPice = LoadFromMemory(key);
 
