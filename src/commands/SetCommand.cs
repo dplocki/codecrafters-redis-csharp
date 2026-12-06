@@ -49,7 +49,15 @@ public sealed class SetCommand(Memory memory) : ICommand
             return new RespError("ERR syntax error");
         }
 
-        memory.Set(args[0], args[1], StoredValueTypes.String, expiry);
+        RespValue value = long.TryParse(
+            args[1],
+            System.Globalization.NumberStyles.AllowLeadingSign,
+            System.Globalization.CultureInfo.InvariantCulture,
+            out long integerValue)
+            ? new RespInteger(integerValue)
+            : new RespBulkString(System.Text.Encoding.UTF8.GetBytes(args[1]));
+
+        memory.Set(args[0], value, StoredValueTypes.String, expiry);
         return new RespSimpleString("OK");
     }
 }

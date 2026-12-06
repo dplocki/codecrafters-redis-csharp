@@ -12,8 +12,13 @@ public sealed class GetCommand(Memory memory) : ICommand
         }
 
         var value = memory.Get(args[0]);
-        return value is null
-            ? new RespBulkString(null)
-            : new RespBulkString(System.Text.Encoding.UTF8.GetBytes(value));
+        return value switch
+        {
+            null => new RespBulkString(null),
+            RespBulkString bulkString => bulkString,
+            RespInteger integer => new RespBulkString(System.Text.Encoding.UTF8.GetBytes(integer.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))),
+            RespSimpleString simpleString => new RespBulkString(System.Text.Encoding.UTF8.GetBytes(simpleString.Value)),
+            _ => new RespError("ERR Operation against a key holding the wrong kind of value")
+        };
     }
 }

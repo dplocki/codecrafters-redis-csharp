@@ -4,12 +4,12 @@ public class Memory
 {
     private readonly Dictionary<string, MemoryPice> _store = [];
 
-    public void Set(string key, string value, StoredValueTypes type, TimeSpan expiry)
+    public void Set(string key, RespValue value, StoredValueTypes type, TimeSpan expiry)
     {
         _store[key] = new MemoryPice(key, value, type, DateTime.UtcNow, expiry);
     }
 
-    public string? Get(string key)
+    public RespValue? Get(string key)
     {
         var memoryPice = LoadFromMemory(key);
 
