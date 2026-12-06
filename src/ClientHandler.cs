@@ -24,6 +24,7 @@ public class ClientHandler
                 new XReadStreamCommand(streamsManager, streamIdParser),
                 new XReadBlockCommand(streamsManager, streamIdParser)),
             ["INCR"] = new IncrCommand(memory),
+            ["MULTI"] = new MultiCommand(),
         };
     }
 
