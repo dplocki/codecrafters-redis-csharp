@@ -1,4 +1,4 @@
-namespace codecrafters_redis.src;
+namespace codecrafters_redis.src.commandsSessions;
 
 public interface ICommandsSession
 {

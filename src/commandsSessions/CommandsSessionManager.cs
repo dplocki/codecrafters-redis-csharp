@@ -1,9 +1,10 @@
-using codecrafters_redis.src;
 using codecrafters_redis.src.commands;
 using codecrafters_redis.src.memory;
 
+namespace codecrafters_redis.src.commandsSessions;
+
 public class CommandsSessionManager : ICommandsSessionManager
-{   
+{
     public ICommandsSession CurrentSession { get; private set; }
     public Memory Memory { get; }
     public StreamsManager StreamsManager { get; }

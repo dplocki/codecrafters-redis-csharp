@@ -1,5 +1,6 @@
-using codecrafters_redis.src;
 using codecrafters_redis.src.commands;
+
+namespace codecrafters_redis.src.commandsSessions;
 
 public class NormalCommandsSession(IDictionary<string, ICommand> commands) : ICommandsSession
 {
