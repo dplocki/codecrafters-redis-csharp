@@ -1,32 +1,21 @@
 using System.Net.Sockets;
 using System.Text;
-using codecrafters_redis.src.commands;
+using codecrafters_redis.src;
 using codecrafters_redis.src.memory;
 
 public class ClientHandler
 {
     private readonly Memory memory = new();
     private readonly StreamsManager streamsManager = new();
-    private readonly IReadOnlyDictionary<string, ICommand> commands;
+    private readonly ICommandsSessionManager commandsSessionManager;
 
     public ClientHandler(StreamIdParser streamIdParser)
     {
-        commands = new Dictionary<string, ICommand>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["PING"] = new PingCommand(),
-            ["ECHO"] = new EchoCommand(),
-            ["GET"] = new GetCommand(memory),
-            ["SET"] = new SetCommand(memory),
-            ["TYPE"] = new TypeCommand(memory, streamsManager),
-            ["XADD"] = new XAddCommand(streamsManager, streamIdParser),
-            ["XRANGE"] = new XRangeCommand(streamsManager, streamIdParser),
-            ["XREAD"] = new XReadCommand(
-                new XReadStreamCommand(streamsManager, streamIdParser),
-                new XReadBlockCommand(streamsManager, streamIdParser)),
-            ["INCR"] = new IncrCommand(memory),
-            ["MULTI"] = new MultiCommand(),
-            ["EXEC"] = new ExecCommand(),
-        };
+        commandsSessionManager = new CommandsSessionManager(
+            memory,
+            streamsManager,
+            streamIdParser
+        );
     }
 
     public void Handle(Socket client)
@@ -51,6 +40,7 @@ public class ClientHandler
                 {
                     RespValue? request;
                     int bytesConsumed;
+
                     try
                     {
                         if (!parser.TryParse([.. pendingBytes], out request, out bytesConsumed))
@@ -65,7 +55,7 @@ public class ClientHandler
                     }
 
                     pendingBytes.RemoveRange(0, bytesConsumed);
-                    SendAll(client, CreateResponse(request!));
+                    SendAll(client, CreateResponse(request!, commandsSessionManager.CurrentSession));
                 }
             }
         }
@@ -75,7 +65,7 @@ public class ClientHandler
         }
     }
 
-    private byte[] CreateResponse(RespValue request)
+    private byte[] CreateResponse(RespValue request, ICommandsSession commandsSession)
     {
         var args = ExtractCommandArgs(request);
         if (args.Length == 0)
@@ -83,12 +73,7 @@ public class ClientHandler
             return Encoding.UTF8.GetBytes("-ERR invalid request\r\n");
         }
 
-        if (!commands.TryGetValue(args[0], out var command))
-        {
-            return Encoding.UTF8.GetBytes("-ERR unknown command\r\n");
-        }
-
-        var response = command.Execute([.. args.Skip(1)]);
+        var response = commandsSession.Execute(args);
         return RESPSerializer.Serialize(response);
     }
 
@@ -97,6 +82,7 @@ public class ClientHandler
         if (request is RespArray { Values: not null } array)
         {
             var values = new List<string>();
+
             foreach (var item in array.Values)
             {
                 if (item is not RespBulkString { Value: not null } arrayBulkValue)
