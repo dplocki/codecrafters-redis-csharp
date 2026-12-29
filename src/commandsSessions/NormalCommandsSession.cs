@@ -2,11 +2,19 @@ using codecrafters_redis.src.commands;
 
 namespace codecrafters_redis.src.commandsSessions;
 
-public class NormalCommandsSession(IDictionary<string, ICommand> commands) : ICommandsSession
+public class NormalCommandsSession(CommandsSessionManager commandsSessionManager, IDictionary<string, ICommand> commands) : ICommandsSession
 {
     public RespValue Execute(string[] args)
     {
-        if (!commands.TryGetValue(args[0], out var command))
+        var commandName = args[0];
+
+        if (commandName.Equals("MULTI", StringComparison.OrdinalIgnoreCase))
+        {
+            commandsSessionManager.BeginTransactionalCommandSession();
+            return new RespSimpleString("OK");
+        }
+
+        if (!commands.TryGetValue(commandName, out var command))
         {
             return new RespError("ERR unknown command");
         }

@@ -20,16 +20,7 @@ public class CommandsSessionManager : ICommandsSessionManager
         StreamsManager = streamsManager;
         StreamIdParser = streamIdParser;
 
-        var commands = BuildCommandsDirectory();
-        normalCommandsSession = new NormalCommandsSession(commands);
-        transactionCommandSession = new TransactionCommandSession(commands);
-
-        CurrentSession = normalCommandsSession;
-    }
-
-    private IDictionary<string, ICommand> BuildCommandsDirectory()
-    {
-        return new Dictionary<string, ICommand>(StringComparer.OrdinalIgnoreCase)
+        var commands = new Dictionary<string, ICommand>(StringComparer.OrdinalIgnoreCase)
         {
             ["PING"] = new PingCommand(),
             ["ECHO"] = new EchoCommand(),
@@ -43,9 +34,12 @@ public class CommandsSessionManager : ICommandsSessionManager
                 new XReadBlockCommand(StreamsManager, StreamIdParser)
             ),
             ["INCR"] = new IncrCommand(Memory),
-            ["MULTI"] = new MultiCommand(this),
-            ["EXEC"] = new ExecCommand(this),
         };
+
+        normalCommandsSession = new NormalCommandsSession(this, commands);
+        transactionCommandSession = new TransactionCommandSession(this, commands);
+
+        CurrentSession = normalCommandsSession;
     }
 
     public void BeginTransactionalCommandSession()
