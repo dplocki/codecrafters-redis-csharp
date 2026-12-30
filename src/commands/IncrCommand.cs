@@ -52,8 +52,7 @@ public class IncrCommand(Memory memory) : ICommand
         memory.Set(
             key,
             new RespInteger(newValue),
-            StoredValueTypes.String,
-            TimeSpan.FromMilliseconds(100)
+            StoredValueTypes.String
         );
 
         return new RespInteger(newValue);

@@ -9,6 +9,17 @@ public class Memory
         _store[key] = new MemoryPice(key, value, type, DateTime.UtcNow, expiry);
     }
 
+    public void Set(string key, RespValue value, StoredValueTypes type)
+    {
+        if (_store.ContainsKey(key))
+        {
+            Set(key, value, type, _store[key].Expiry);
+            return;
+        }
+    
+        Set(key, value, type, TimeSpan.MaxValue);
+    }
+
     public RespValue? Get(string key)
     {
         var memoryPice = LoadFromMemory(key);
