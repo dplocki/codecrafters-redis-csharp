@@ -8,6 +8,11 @@ public class NormalCommandsSession(CommandsSessionManager commandsSessionManager
     {
         var commandName = args[0];
 
+        if (commandName.Equals("DISCARD", StringComparison.OrdinalIgnoreCase))
+        {
+            return new RespError("ERR DISCARD without MULTI");
+        }
+
         if (commandName.Equals("EXEC", StringComparison.OrdinalIgnoreCase))
         {
             return new RespError("ERR EXEC without MULTI");

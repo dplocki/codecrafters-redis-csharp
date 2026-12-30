@@ -11,6 +11,13 @@ public class TransactionCommandSession(CommandsSessionManager commandsSessionMan
     {
         var commandName = args[0];
 
+        if (commandName.Equals("DISCARD", StringComparison.OrdinalIgnoreCase))
+        {
+            commandsSessionManager.EndTransactionalCommandSession();
+            queuedCommands.Clear();
+            return new RespSimpleString("OK");
+        }
+
         if (commandName.Equals("EXEC", StringComparison.OrdinalIgnoreCase))
         {
             var responses = new List<RespValue>(queuedCommands.Count);
