@@ -3,23 +3,19 @@ using System.Text;
 using codecrafters_redis.src.commandsSessions;
 using codecrafters_redis.src.memory;
 
-public class ClientHandler
+public class ClientHandler(StreamIdParser streamIdParser)
 {
     private readonly Memory memory = new();
     private readonly StreamsManager streamsManager = new();
-    private readonly ICommandsSessionManager commandsSessionManager;
 
-    public ClientHandler(StreamIdParser streamIdParser)
+    public void Handle(Socket client)
     {
-        commandsSessionManager = new CommandsSessionManager(
+        var commandsSessionManager = new CommandsSessionManager(
             memory,
             streamsManager,
             streamIdParser
         );
-    }
 
-    public void Handle(Socket client)
-    {
         var receiveBuffer = new byte[1024];
         var pendingBytes = new List<byte>();
         var parser = new RESPParser();
