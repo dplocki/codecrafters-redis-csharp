@@ -42,7 +42,7 @@ public sealed class SetCommand(Memory memory) : ICommand
         }
         else if (args.Length == 2)
         {
-            expiry = TimeSpan.FromMilliseconds(100);
+            expiry = TimeSpan.MaxValue;
         }
         else
         {
